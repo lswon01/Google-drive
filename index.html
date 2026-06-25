@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>외국학생 중도탈락 분석 대시보드</title>
+  <style>
+    :root {
+      --ink: #18202b;
+      --muted: #5b6472;
+      --line: #d9dee7;
+      --bg: #f5f7fa;
+      --panel: #ffffff;
+      --navy: #17466f;
+      --teal: #16817a;
+      --red: #b8443a;
+      --gold: #ba7a12;
+      --green: #377e3f;
+      --shadow: 0 16px 40px rgba(24, 32, 43, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+    }
+    .wrap {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: center;
+      padding: 18px 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: end;
+      padding: 44px 0 34px;
+    }
+    h1 {
+      margin: 0 0 16px;
+      max-width: 760px;
+      font-size: clamp(34px, 5vw, 64px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+    .lead {
+      margin: 0;
+      max-width: 720px;
+      color: var(--muted);
+      font-size: 18px;
+    }
+    .hero-note {
+      border-left: 4px solid var(--teal);
+      padding: 16px 18px;
+      background: #eef8f7;
+      color: #234843;
+      font-weight: 600;
+    }
+    main { padding: 28px 0 54px; }
+    section { margin-top: 28px; }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 24px;
+      letter-spacing: 0;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+    .kpi {
+      padding: 18px;
+      min-height: 132px;
+    }
+    .label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .value {
+      margin-top: 10px;
+      font-size: 34px;
+      line-height: 1;
+      font-weight: 800;
+    }
+    .caption {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .grid-two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .panel { padding: 20px; }
+    .trend {
+      display: grid;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 70px 1fr 58px;
+      gap: 12px;
+      align-items: center;
+      font-size: 14px;
+    }
+    .track {
+      height: 28px;
+      background: #e8edf3;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .bar {
+      height: 100%;
+      border-radius: 6px;
+      background: var(--teal);
+    }
+    .bar.hot { background: var(--red); }
+    .bar.warn { background: var(--gold); }
+    .bar.safe { background: var(--green); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 11px 12px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+    th {
+      background: #eef2f7;
+      color: #263444;
+      font-size: 13px;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .tag {
+      display: inline-block;
+      min-width: 86px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--navy);
+    }
+    .tag.watch { background: var(--gold); }
+    .tag.small { background: var(--red); }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .action { padding: 18px; }
+    .action h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+    .action p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .foot {
+      margin-top: 34px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    @media (max-width: 860px) {
+      .hero, .grid-two, .actions { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .wrap { width: min(100% - 24px, 1180px); }
+      .topbar { display: block; }
+      .topbar div + div { margin-top: 6px; }
+      .kpis { grid-template-columns: 1fr; }
+      th, td { padding: 9px 10px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <div>한성대 워크숍 데이터 분석</div>
+        <div>기준연도 2022-2024 · 원자료 비공개</div>
+      </div>
+      <div class="hero">
+        <div>
+          <h1>외국학생 중도탈락 분석 대시보드</h1>
+          <p class="lead">중도탈락률의 연도별 변화, 국가별 위험군, 과정별 취약 지점을 한 화면에서 확인하도록 정리한 실무용 페이지입니다.</p>
+        </div>
+        <div class="hero-note">2023년 중도탈락률이 6.3%로 상승한 뒤 2024년 3.3%로 개선됐지만, 베트남·중국·몽골은 계속 우선관리 대상입니다.</div>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="kpis" aria-label="핵심 지표">
+      <div class="card kpi"><div class="label">3년 누적 중도탈락</div><div class="value">53명</div><div class="caption">2022-2024년 기준 합계</div></div>
+      <div class="card kpi"><div class="label">최고 위험 연도</div><div class="value">6.3%</div><div class="caption">2023년 전체 중도탈락률</div></div>
+      <div class="card kpi"><div class="label">최신 기준</div><div class="value">3.3%</div><div class="caption">2024년 전체 중도탈락률</div></div>
+      <div class="card kpi"><div class="label">최대 관리 국가</div><div class="value">베트남</div><div class="caption">3년 누적 이탈 27명</div></div>
+    </section>
+    <section class="grid-two">
+      <div class="card panel">
+        <h2>중도탈락률 추이</h2>
+        <div class="trend">
+          <div class="bar-row"><strong>2022</strong><div class="track"><div class="bar warn" style="width:69.8%"></div></div><span>4.4%</span></div>
+          <div class="bar-row"><strong>2023</strong><div class="track"><div class="bar hot" style="width:100%"></div></div><span>6.3%</span></div>
+          <div class="bar-row"><strong>2024</strong><div class="track"><div class="bar safe" style="width:52.4%"></div></div><span>3.3%</span></div>
+        </div>
+      </div>
+      <div class="card panel">
+        <h2>과정별 진단</h2>
+        <table>
+          <thead><tr><th>기준연도</th><th>학위 이탈</th><th>어학연수 이탈</th><th>교환 이탈</th></tr></thead>
+          <tbody>
+            <tr><td>2022</td><td>16명 · 5.8%</td><td>0명 · 0%</td><td>0명 · 0%</td></tr>
+            <tr><td>2023</td><td>16명 · 6.0%</td><td>8명 · 7.5%</td><td>0명 · 0%</td></tr>
+            <tr><td>2024</td><td>11명 · 4.3%</td><td>2명 · 1.5%</td><td>0명 · 0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2>국가별 위험군</h2>
+      <table>
+        <thead><tr><th>그룹</th><th>국가</th><th>3년 재적</th><th>3년 이탈</th><th>3년 이탈률</th><th>판단 근거</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag">핵심관리군</span></td><td>베트남</td><td>537</td><td>27</td><td>5.0%</td><td>누적 중도탈락 최대, 2023년 15명 급증 후 2024년 개선 유지 필요</td></tr>
+          <tr><td><span class="tag">핵심관리군</span></td><td>중국</td><td>308</td><td>9</td><td>2.9%</td><td>2024년 중도탈락 5명으로 최근 위험 상승</td></tr>
+          <tr><td><span class="tag">핵심관리군</span></td><td>몽골</td><td>71</td><td>7</td><td>9.9%</td><td>3년 누적 이탈률이 높아 구조적 취약 가능성 점검 필요</td></tr>
+          <tr><td><span class="tag watch">감시군</span></td><td>미얀마</td><td>61</td><td>3</td><td>4.9%</td><td>2023-2024년 연속 중도탈락 발생</td></tr>
+          <tr><td><span class="tag watch">감시군</span></td><td>일본</td><td>77</td><td>2</td><td>2.6%</td><td>2024년 중도탈락 2명 신규 발생</td></tr>
+          <tr><td><span class="tag watch">감시군</span></td><td>홍콩</td><td>12</td><td>2</td><td>16.7%</td><td>소수 표본이지만 2023-2024년 높은 이탈률</td></tr>
+          <tr><td><span class="tag small">소수고율군</span></td><td>네팔·미국·이집트</td><td>소수</td><td>각 1</td><td>고율</td><td>비율보다 개별 사례 원인 기록이 중요</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section>
+      <h2>타개 실행안</h2>
+      <div class="actions">
+        <div class="card action"><h3>입학·입국 전</h3><p>국가별 안내, 언어·재정·생활비 기대 수준 점검, 체류 조건 체크리스트를 표준화합니다.</p></div>
+        <div class="card action"><h3>첫 4주</h3><p>출석, 상담 미응답, 수강신청, 기숙사 상태를 주간 단위로 확인해 위험군을 빠르게 선별합니다.</p></div>
+        <div class="card action"><h3>학기 중</h3><p>국가별 멘토링, 학업 보충, 체류 상담, 중도탈락 사유 기록을 운영 지표로 묶어 관리합니다.</p></div>
+      </div>
+    </section>
+    <section>
+      <h2>데이터 관리 원칙</h2>
+      <table>
+        <tbody>
+          <tr><th>원자료</th><td>엑셀 원본과 생성 산출물은 GitHub에 업로드하지 않습니다.</td></tr>
+          <tr><th>재현성</th><td>로컬 `data/` 폴더에 원자료를 둔 뒤 `scripts/generate_dropout_analysis.py`를 실행하면 보고서와 CSV를 다시 만들 수 있습니다.</td></tr>
+          <tr><th>다음 수집 항목</th><td>국적, 과정, 입학시기, 학과, 학점, 출석, TOPIK/영어, 기숙사, 상담 이력, 비자 상태, 중도탈락 사유</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <p class="foot">Generated for GitHub Pages. Source data excluded by design.</p>
+  </main>
+</body>
+</html>
